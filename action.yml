@@ -1,0 +1,153 @@
+name: "mcpvet — MCP server linter"
+description: "What your MCP server costs every conversation, and whether it is ready to list: a Turn-1 token bill and a linter for tool definitions, read from source."
+author: "Sentinel Development Group, Inc. (Jackdaw)"
+branding:
+  icon: "shield"
+  color: "gray-dark"
+
+inputs:
+  target:
+    description: "Files or directories to check (newline- or comma-separated). Empty: use .mcpvet.json targets, or discover servers in the repository."
+    required: false
+    default: ""
+  config:
+    description: "Path to a .mcpvet.json config file (found in the repository root when omitted)"
+    required: false
+    default: ""
+  format:
+    description: "Output format: github, text, json, sarif"
+    required: false
+    default: "github"
+  strict:
+    description: "Fail the workflow on warnings as well as errors"
+    required: false
+    default: "false"
+  exclude:
+    description: "Comma-separated globs to leave out of discovery (e.g. examples/**)"
+    required: false
+    default: ""
+  allow-origin:
+    description: "Comma-separated URL prefixes allowed inside tool descriptions"
+    required: false
+    default: ""
+  retired:
+    description: "Comma-separated retired tool names that must not appear in descriptions or instructions"
+    required: false
+    default: ""
+  ignore:
+    description: "Comma-separated rule IDs to ignore (e.g. DIR006,BUD002)"
+    required: false
+    default: ""
+  max-tokens:
+    description: "Warning threshold for estimated Turn-1 tokens per server"
+    required: false
+    default: ""
+  error-tokens:
+    description: "Error threshold for estimated Turn-1 tokens per server"
+    required: false
+    default: ""
+  max-tool-tokens:
+    description: "Warning threshold for estimated tokens of a single tool"
+    required: false
+    default: ""
+  max-tools:
+    description: "Warning threshold for the number of tools per server"
+    required: false
+    default: ""
+  sarif-file:
+    description: "Optional file path to write SARIF 2.1.0 output for GitHub Code Scanning (written whatever `format` is)"
+    required: false
+    default: ""
+  summary:
+    description: "Append the report and the Turn-1 token table to GITHUB_STEP_SUMMARY"
+    required: false
+    default: "true"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run mcpvet
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_EXCLUDE: ${{ inputs.exclude }}
+        INPUT_ALLOW_ORIGIN: ${{ inputs.allow-origin }}
+        INPUT_RETIRED: ${{ inputs.retired }}
+        INPUT_IGNORE: ${{ inputs.ignore }}
+        INPUT_MAX_TOKENS: ${{ inputs.max-tokens }}
+        INPUT_ERROR_TOKENS: ${{ inputs.error-tokens }}
+        INPUT_MAX_TOOL_TOKENS: ${{ inputs.max-tool-tokens }}
+        INPUT_MAX_TOOLS: ${{ inputs.max-tools }}
+        INPUT_SARIF_FILE: ${{ inputs.sarif-file }}
+        INPUT_SUMMARY: ${{ inputs.summary }}
+      run: |
+        set -uo pipefail
+        # Inputs are data: no globbing, and every value is passed as one argument.
+        set -f
+        CLI="${ACTION_PATH}/dist/cli.js"
+        ARGS=()
+
+        trim() {
+          local s="$1"
+          s="${s#"${s%%[![:space:]]*}"}"
+          s="${s%"${s##*[![:space:]]}"}"
+          printf '%s' "$s"
+        }
+
+        add_list() {
+          # add_list <flag-or-empty> <comma- or newline-separated values>
+          local flag="$1" raw="$2" item
+          [ -n "$raw" ] || return 0
+          while IFS= read -r item; do
+            item="$(trim "$item")"
+            [ -n "$item" ] || continue
+            if [ -n "$flag" ]; then ARGS+=("$flag" "$item"); else ARGS+=("$item"); fi
+          done <<< "${raw//,/$'\n'}"
+        }
+
+        add_value() {
+          # add_value <flag> <value>
+          [ -n "$2" ] && ARGS+=("$1" "$2")
+          return 0
+        }
+
+        add_value "--config" "${INPUT_CONFIG}"
+        if [ "${INPUT_STRICT}" = "true" ]; then ARGS+=("--strict"); fi
+        add_value "--max-tokens" "${INPUT_MAX_TOKENS}"
+        add_value "--error-tokens" "${INPUT_ERROR_TOKENS}"
+        add_value "--max-tool-tokens" "${INPUT_MAX_TOOL_TOKENS}"
+        add_value "--max-tools" "${INPUT_MAX_TOOLS}"
+        add_list "--exclude" "${INPUT_EXCLUDE}"
+        add_list "--allow-origin" "${INPUT_ALLOW_ORIGIN}"
+        add_list "--retired" "${INPUT_RETIRED}"
+        add_list "--ignore" "${INPUT_IGNORE}"
+        add_list "" "${INPUT_TARGET}"
+
+        # ${ARGS[@]+...}: an empty array is an error under `set -u` in bash 3.2 (macOS runners).
+        set +e
+        node "${CLI}" check --format "${INPUT_FORMAT}" ${ARGS[@]+"${ARGS[@]}"}
+        EXIT_CODE=$?
+        set -e
+
+        if [ -n "${INPUT_SARIF_FILE}" ]; then
+          mkdir -p "$(dirname "${INPUT_SARIF_FILE}")"
+          node "${CLI}" check --format sarif ${ARGS[@]+"${ARGS[@]}"} > "${INPUT_SARIF_FILE}" || true
+        fi
+
+        if [ "${INPUT_SUMMARY}" = "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          {
+            echo "### mcpvet"
+            echo
+            echo '```text'
+            NO_COLOR=1 node "${CLI}" check --format text ${ARGS[@]+"${ARGS[@]}"} 2>&1 || true
+            echo
+            NO_COLOR=1 node "${CLI}" budget ${ARGS[@]+"${ARGS[@]}"} 2>/dev/null || true
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+        fi
+
+        exit "${EXIT_CODE}"

@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+*.log
+*.tsbuildinfo
+# Note: dist/ is committed intentionally so `npx github:sntnldev/mcpvet` and
+# the composite GitHub Action (`sntnldev/mcpvet@v1`) run with zero install step.

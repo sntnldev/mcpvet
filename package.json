@@ -1,0 +1,57 @@
+{
+  "name": "mcpvet",
+  "version": "0.1.0",
+  "description": "What your MCP server costs every conversation, and whether it is ready to list: a Turn-1 token bill per tool, what a change adds to it, and a linter for tool definitions. Reads Python and TypeScript source without running the server.",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://github.com/sntnldev/mcpvet",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sntnldev/mcpvet.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sntnldev/mcpvet/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "linter",
+    "claude",
+    "ai-agents",
+    "tool-calling",
+    "security",
+    "prompt-injection",
+    "context-budget",
+    "github-action"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "mcpvet": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/",
+    "action.yml",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/chmod-bin.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "5.9.3"
+  }
+}

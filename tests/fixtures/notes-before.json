@@ -1,0 +1,113 @@
+{
+  "serverInfo": {
+    "name": "notes",
+    "version": "1.0.0"
+  },
+  "instructions": "A private notebook for this session. Notes are addressed by the id that create_note and search_notes return.",
+  "tools": [
+    {
+      "name": "search_notes",
+      "title": "Search notes",
+      "description": "Search notes.",
+      "annotations": {
+        "title": "Search notes",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Words to look for (case-insensitive)."
+          },
+          "tag": {
+            "type": "string",
+            "description": "Only return notes carrying this tag."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10,
+            "description": "Maximum number of notes to return."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "get_note",
+      "title": "Get note",
+      "description": "Return one note's title, body and tags by id.",
+      "annotations": {
+        "title": "Get note",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Note id, as returned by search_notes or create_note."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "create_note",
+      "title": "Create note",
+      "description": "Save a new note and return its id. Existing notes are never changed by this tool.",
+      "annotations": {
+        "title": "Create note",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Short title shown in search results."
+          },
+          "body": {
+            "type": "string",
+            "description": "The note's text, in Markdown."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "default": [],
+            "description": "Labels to file the note under."
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ]
+      }
+    },
+    {
+      "name": "list_tags",
+      "description": "List every tag in use.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}
