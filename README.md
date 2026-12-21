@@ -281,3 +281,7 @@ One of three small tools from Sentinel (`sntnldev`) for the text that agents rea
 - [`context-guard`](https://github.com/sntnldev/context-guard) keeps retrieved text from posing as instructions, and secrets out of memory
 
 Built by the team behind [Jackdaw](https://jackdaw.so). MIT License.
+
+---
+
+Built by [Christian Buckner](https://x.com/cdbuckner) (`@cdbuckner`) at [Jackdaw](https://jackdaw.so) (Sentinel Development Group, Inc.).
