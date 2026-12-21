@@ -1,5 +1,5 @@
 {
-  "name": "mcpvet",
+  "name": "@sntnldev/mcpvet",
   "version": "0.1.0",
   "description": "What your MCP server costs every conversation, and whether it is ready to list: a Turn-1 token bill per tool, what a change adds to it, and a linter for tool definitions. Reads Python and TypeScript source without running the server.",
   "license": "MIT",
@@ -7,7 +7,7 @@
   "homepage": "https://github.com/sntnldev/mcpvet",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sntnldev/mcpvet.git"
+    "url": "git+https://github.com/sntnldev/mcpvet.git"
   },
   "bugs": {
     "url": "https://github.com/sntnldev/mcpvet/issues"
@@ -28,7 +28,7 @@
     "node": ">=18.0.0"
   },
   "bin": {
-    "mcpvet": "./dist/cli.js"
+    "mcpvet": "dist/cli.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
