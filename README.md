@@ -5,7 +5,7 @@
 Every tool name, description and schema your server defines is sent to the model at the start of every conversation, before the user has typed a word. Nobody sees that bill, and it grows one helpful sentence at a time. `mcpvet` measures it for each tool, says what a pull request adds to it, and can fail the build when it grows too much.
 
 ```bash
-npx github:sntnldev/mcpvet budget src/server.ts --base tools.json
+npx @sntnldev/mcpvet budget src/server.ts --base tools.json
 ```
 
 <!-- generated: budget examples/notes-typescript/server.ts --base tests/fixtures/notes-before.json -->
@@ -29,7 +29,7 @@ It is a bundle-size check for the part of your server a model has to read. The s
 - **Schemas a model can follow.** Parameters with no description, `required` names that do not exist, arrays with no `items`.
 
 ```bash
-npx github:sntnldev/mcpvet path/to/server.py
+npx @sntnldev/mcpvet path/to/server.py
 ```
 
 <!-- generated: check tests/fixtures/flawed_server.py -->
@@ -57,23 +57,23 @@ That is the report for [`tests/fixtures/flawed_server.py`](tests/fixtures/flawed
 
 ```bash
 # Find and lint every MCP server and .mcp.json in the current repository
-npx github:sntnldev/mcpvet
+npx @sntnldev/mcpvet
 
 # One server, from source, without running it
-npx github:sntnldev/mcpvet check src/server.ts
+npx @sntnldev/mcpvet check src/server.ts
 
 # What does it cost on Turn 1?
-npx github:sntnldev/mcpvet budget src/server.ts
+npx @sntnldev/mcpvet budget src/server.ts
 
 # A running server, over stdio or Streamable HTTP
-npx github:sntnldev/mcpvet check --stdio "node dist/server.js"
-npx github:sntnldev/mcpvet check --url https://mcp.example.com/mcp
+npx @sntnldev/mcpvet check --stdio "node dist/server.js"
+npx @sntnldev/mcpvet check --url https://mcp.example.com/mcp
 
 # Every rule, how to fix it, and where it comes from
-npx github:sntnldev/mcpvet rules
+npx @sntnldev/mcpvet rules
 ```
 
-Node 18 or later. Pin a release with `npx github:sntnldev/mcpvet#v0.1.0`, or add it to a project with `npm install --save-dev github:sntnldev/mcpvet#v0.1.0`.
+Node 18 or later. Add it to a project with `npm install --save-dev @sntnldev/mcpvet`, or run directly from GitHub pinned to a release with `npx github:sntnldev/mcpvet#v0.1.0`.
 
 Exit codes: `0` clean, `1` findings (errors, or warnings too with `--strict`), `2` could not run (no target found, bad option, server did not answer).
 
@@ -133,7 +133,7 @@ In a pull request, compare with the base branch and let the run fail when a chan
   with:
     fetch-depth: 0
 - run: git show "origin/${{ github.base_ref }}:src/server.py" > "$RUNNER_TEMP/server.base.py"
-- run: npx github:sntnldev/mcpvet budget src/server.py --base "$RUNNER_TEMP/server.base.py" --max-increase 200 --format github
+- run: npx @sntnldev/mcpvet budget src/server.py --base "$RUNNER_TEMP/server.base.py" --max-increase 200 --format github
 ```
 
 `--format github` puts one annotation on the run: an error over the limit, a warning when the bill grew, a notice when it did not. `--format json` carries the whole comparison.
@@ -214,7 +214,7 @@ Commit `tools.json` and every change to a description or schema shows up in revi
 ## As a library
 
 ```ts
-import { computeBudget, diffBudgets, lintCatalog, parseTypeScriptMcpFile, unresolvedNotes } from "mcpvet";
+import { computeBudget, diffBudgets, lintCatalog, parseTypeScriptMcpFile, unresolvedNotes } from "@sntnldev/mcpvet";
 
 const catalog = parseTypeScriptMcpFile("src/server.ts");
 const findings = lintCatalog(catalog, { allowOrigins: ["https://app.example.com/"] });
